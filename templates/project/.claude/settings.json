@@ -1,0 +1,45 @@
+{
+  "env": {
+    "KIT_VERIFY_CMD": ""
+  },
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*.local)",
+      "Read(./**/secrets/**)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I \"${CLAUDE_PROJECT_DIR}/.claude/hooks/format.py\"",
+            "timeout": 60
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I \"${CLAUDE_PROJECT_DIR}/.claude/hooks/verify.py\"",
+            "timeout": 600
+          }
+        ]
+      }
+    ]
+  },
+  "extraKnownMarketplaces": {
+    "franco-kit": {
+      "source": { "source": "github", "repo": "FrancoMorales1/franco-claude-kit" }
+    }
+  },
+  "enabledPlugins": {
+    "franco-kit@franco-kit": true
+  }
+}

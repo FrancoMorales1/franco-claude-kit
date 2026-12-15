@@ -1,0 +1,14 @@
+{
+  "name": "franco-kit",
+  "owner": { "name": "Franco Morales" },
+  "metadata": {
+    "description": "Marketplace personal con el kit de desarrollo de Franco."
+  },
+  "plugins": [
+    {
+      "name": "franco-kit",
+      "source": "./",
+      "description": "Bucles TDD / estático / specs, arquitectura de contexto, project-setup, ui-verify, goldfish-reviewer y guard de secretos."
+    }
+  ]
+}

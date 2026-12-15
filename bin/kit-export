@@ -1,0 +1,93 @@
+#!/usr/bin/env python3
+"""Exporta el kit a formatos de otros agentes.
+
+Uso:
+  kit-export skills <destino>        Copia las skills del kit (formato abierto SKILL.md) a <destino>.
+                                     Ej.: ~/.agents/skills (Cursor y Codex), ~/.cursor/skills, <repo>/.agents/skills
+  kit-export zips <destino>          Un .zip por skill para subir a claude.ai (Configuración → Capacidades → Skills).
+  kit-export cursor-rules <repo>    Convierte <repo>/.claude/rules/*.md en <repo>/.cursor/rules/*.mdc
+                                     (paths → globs; sin paths → alwaysApply: true)
+"""
+
+import re
+import shutil
+import sys
+import zipfile
+from pathlib import Path
+
+KIT = Path(__file__).resolve().parent.parent
+FRONTMATTER = re.compile(r"^---\n(.*?)\n---\n?", re.S)
+
+
+def export_skills(dest: Path) -> int:
+    dest.mkdir(parents=True, exist_ok=True)
+    for skill in sorted((KIT / "skills").iterdir()):
+        if (skill / "SKILL.md").exists():
+            shutil.copytree(skill, dest / skill.name, dirs_exist_ok=True)
+            print(f"  + {dest / skill.name}")
+    return 0
+
+
+def export_zips(dest: Path) -> int:
+    dest.mkdir(parents=True, exist_ok=True)
+    for skill in sorted((KIT / "skills").iterdir()):
+        if not (skill / "SKILL.md").exists():
+            continue
+        out = dest / f"{skill.name}.zip"
+        with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as archive:
+            for file in sorted(skill.rglob("*")):
+                if file.is_file() and "__pycache__" not in file.parts:
+                    archive.write(file, f"{skill.name}/{file.relative_to(skill)}")
+        print(f"  + {out}")
+    return 0
+
+
+def parse_rule(text: str) -> tuple[str, list[str], str]:
+    match = FRONTMATTER.match(text)
+    if not match:
+        return "", [], text
+    description, paths = "", []
+    for line in match.group(1).splitlines():
+        stripped = line.strip()
+        if stripped.startswith("description:"):
+            description = stripped.split(":", 1)[1].strip().strip("'\"")
+        elif stripped.startswith("- "):
+            paths.append(stripped[2:].strip().strip("'\""))
+        elif stripped.startswith("paths:") and "[" in stripped:
+            paths += [p.strip().strip("'\"") for p in stripped.split("[", 1)[1].rstrip("]").split(",") if p.strip()]
+    return description, paths, text[match.end():]
+
+
+def to_mdc(description: str, paths: list[str], body: str) -> str:
+    lines = ["---", f"description: {description}"]
+    if paths:
+        lines += [f"globs: {','.join(paths)}", "alwaysApply: false"]
+    else:
+        lines += ["globs:", "alwaysApply: true"]
+    return "\n".join(lines) + "\n---\n" + body.lstrip("\n")
+
+
+def export_cursor_rules(repo: Path) -> int:
+    source = repo / ".claude" / "rules"
+    if not source.is_dir():
+        print(f"error: {source} no existe", file=sys.stderr)
+        return 1
+    dest = repo / ".cursor" / "rules"
+    dest.mkdir(parents=True, exist_ok=True)
+    for rule in sorted(source.glob("*.md")):
+        out = dest / f"{rule.stem}.mdc"
+        out.write_text(to_mdc(*parse_rule(rule.read_text())))
+        print(f"  + {out}")
+    return 0
+
+
+def main(argv: list[str]) -> int:
+    commands = {"skills": export_skills, "zips": export_zips, "cursor-rules": export_cursor_rules}
+    if len(argv) != 2 or argv[0] not in commands:
+        print(__doc__.strip())
+        return 1
+    return commands[argv[0]](Path(argv[1]).expanduser())
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
