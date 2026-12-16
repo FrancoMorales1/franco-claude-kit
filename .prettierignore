@@ -1,0 +1,6 @@
+pnpm-lock.yaml
+coverage
+.worktrees
+.claude/worktrees
+# Los templates tienen el formato de los proyectos generados (y placeholders {{...}}).
+skills/*/templates

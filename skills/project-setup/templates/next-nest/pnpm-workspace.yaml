@@ -1,0 +1,15 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Versiones únicas para todo el monorepo. En los package.json se referencian como "catalog:".
+# Actualizar acá (Dependabot también las actualiza).
+catalog:
+  '@faker-js/faker': ^10.6.0
+  '@stryker-mutator/core': ^10.1.1
+  '@stryker-mutator/vitest-runner': ^10.1.1
+  '@types/node': ^26.3.0
+  '@vitest/coverage-v8': ^5.1.2
+  typescript: ~6.0.3
+  vitest: ^5.1.2
+  zod: ^4.6.7

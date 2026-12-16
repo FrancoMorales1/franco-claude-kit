@@ -1,165 +1,140 @@
 # franco-claude-kit
 
-Kit personal de desarrollo con agentes de código. Reúne en un solo repo versionado:
+Kit personal de desarrollo con agentes de código. Es un **marketplace de Claude Code con un plugin, `franco-kit`**,
+y reúne en un solo repo versionado:
 
-- **Arquitectura de contexto** para repos de trabajo: invariantes, reglas por ruta, carga semántica, hooks, specs vivas y MCP.
-- **Bucles de desarrollo**: TDD, verificación estática y specs vivas.
-- **Instrucciones globales** que aplican a todos los proyectos.
-- **Skills, subagente y hooks** propios, empaquetados como plugin de Claude Code.
-- **Herramientas de terceros** evaluadas, con su instalación: Grill Me, Elephant-Goldfish, Unslop, find-skills,
-  agent-browser, Claude Code Setup, Context7, Ponytail y Caveman.
+- **Setup de proyectos**: base de calidad para cualquier proyecto TypeScript y preset `next-nest` (Next.js + NestJS +
+  Zod) con templates reales, tests y CI.
+- **Reglas de trabajo importables**: TDD y permisos sobre tests, verificación estática, flujo ticket → worktree → PR,
+  formatos de git, bitácora y tickets. Se copian a cada proyecto con un lock que detecta ediciones.
+- **Arquitectura de contexto** para cualquier repo: invariantes, reglas por ruta, carga semántica, hooks, memoria de
+  trabajo y fuentes de verdad (MCP).
+- **Bucles de desarrollo**: TDD, verificación estática con hooks y tickets como especificación viva.
+- **Herramientas de terceros evaluadas** con su instalación: Claude Code Setup, Context7, Grill Me,
+  Elephant-Goldfish, Unslop, find-skills, agent-browser, Ponytail y Caveman.
 
-Todo está en formatos abiertos (`AGENTS.md`, `SKILL.md`, markdown, scripts Python sin dependencias), así que también
+Todo está en formatos abiertos (`AGENTS.md`, `SKILL.md`, Markdown, scripts Node sin dependencias), así que también
 sirve para **Cursor, Codex** u otros agentes ([docs/other-agents.md](docs/other-agents.md)).
 
 ---
 
 ## Qué incluye
 
-```
-franco-claude-kit/
-├── .claude-plugin/          plugin "franco-kit" + marketplace (instalable con /plugin)
-├── global/                  instrucciones para TODOS los proyectos
-│   ├── CLAUDE.md            invariantes: TDD, KISS, errores, "terminado", prohibiciones
-│   └── rules/tests.md       regla global por ruta para archivos de test
-├── skills/                  skills propias (formato abierto SKILL.md)
-│   ├── tdd-loop/            bucle rojo → verde → refactor desde criterios de aceptación
-│   ├── static-check-loop/   bucle de lint + tipos + código muerto hasta verde
-│   ├── spec-loop/           specs vivas en docs/specs (crear, mantener, cerrar)
-│   ├── context-architecture/ arma la arquitectura de contexto de un repo desde la plantilla
-│   ├── project-setup/       base de calidad + presets next-nest y python-uv
-│   └── ui-verify/           verificación de UI en navegador con agent-browser
-├── agents/goldfish-reviewer.md  revisor sin contexto (solo diff + spec)
-├── hooks/                   guard de secretos, push --force y --no-verify (en todos los proyectos)
-├── templates/project/       ARQUITECTURA DE CONTEXTO para repos de trabajo (se copia con kit-init)
-│   ├── AGENTS.md · CLAUDE.md
-│   ├── docs/ARCHITECTURE.md · docs/specs/ · docs/decisions/
-│   ├── .claude/rules/       backend-api · database · frontend-ui · tests  (paths: globs)
-│   ├── .claude/hooks/       format.py (PostToolUse) · verify.py (Stop)
-│   ├── .claude/settings.json hooks + KIT_VERIFY_CMD + plugin del kit habilitado
-│   └── .mcp.json.example    Postgres de solo lectura
-├── bin/
-│   ├── kit-install          instala el kit en un dispositivo
-│   ├── kit-init             copia la plantilla de contexto a un repo (sin pisar nada)
-│   └── kit-export           skills → otros agentes / zips para claude.ai; reglas → Cursor
-├── docs/
-│   ├── context-architecture.md  el modelo de capas y los bucles, en detalle
-│   ├── tools.md                 herramientas de terceros: qué, por qué, cómo, qué se descartó
-│   └── other-agents.md          equivalencias para Cursor, Codex y claude.ai
-└── tests/                   tests del kit (python3 -m unittest)
-```
+| Componente                               | Qué hace                                                                                                                                                                                                           |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Skill `/franco-kit:project-setup`        | Inicializa o audita un proyecto: Airbnb + Prettier, Husky, Conventional Commits, ramas `main`/`development`, `pnpm verify`, Testcontainers, CI/CD, hooks de Claude Code, `AGENTS.md`. Preset opcional `next-nest`. |
+| Skill `/franco-kit:rules`                | Importa, revisa o actualiza las reglas de la librería en el proyecto.                                                                                                                                              |
+| Skill `/franco-kit:context-architecture` | Arma la arquitectura de contexto en un repo existente o de otro stack (AGENTS.md, ARCHITECTURE.md, reglas por ruta, hooks, tickets, MCP).                                                                          |
+| Skill `/franco-kit:ui-verify`            | Verifica cambios de UI en un navegador real con agent-browser (Playwright como alternativa).                                                                                                                       |
+| Agente `franco-kit:goldfish-reviewer`    | Revisor sin contexto previo: solo ve el diff y el ticket. Para antes de abrir o mergear un PR.                                                                                                                     |
+| Reglas `core`                            | `tdd` (TDD y permisos sobre tests), `verification` (bucle estático), `workflow` (ticket → worktree → PR), `git-conventions`, `memory-and-tickets`. Siempre activas.                                                |
+| Reglas `next-nest`                       | `contracts` (Zod obligatorio en cada endpoint), `monorepo`, `api` y `web` (estas dos solo al tocar `apps/api/` o `apps/web/`).                                                                                     |
+| Hooks del template                       | `guard-bash`, `protect-tests`, `format` (al editar) y `verify` (al terminar el turno). Se copian a cada proyecto.                                                                                                  |
+| `global/CLAUDE.md`                       | Invariantes para todos los repos: TDD, KISS, manejo de errores, qué es "terminado", prohibiciones.                                                                                                                 |
+| CLI `node src/cli.mjs`                   | `rules` (reglas del proyecto), `install` (este dispositivo) y `export` (skills y reglas para otros agentes).                                                                                                       |
 
-### Skills propias
+Documentación:
 
-| Skill | Cuándo se usa | Invocación en Claude Code |
-|---|---|---|
-| `tdd-loop` | Implementar una feature, corregir un bug, cambiar comportamiento | `/franco-kit:tdd-loop` o automático |
-| `static-check-loop` | Después de cambiar código, antes de commit/PR, cuando falla un hook | `/franco-kit:static-check-loop` |
-| `spec-loop` | Empezar, retomar o cerrar una feature no trivial | `/franco-kit:spec-loop` |
-| `context-architecture` | Integrar el kit en un repo nuevo o existente | `/franco-kit:context-architecture` |
-| `project-setup` | Crear un proyecto nuevo ("el preset") | `/franco-kit:project-setup` |
-| `ui-verify` | Verificar cambios de UI en el navegador | `/franco-kit:ui-verify` |
-
-Subagente: `goldfish-reviewer` revisa el diff contra la spec y las reglas, sin el contexto de quien lo escribió.
-
-### Hooks
-
-| Hook | Dónde | Qué hace |
-|---|---|---|
-| `hooks/guard.py` (PreToolUse) | plugin, todos los repos | Bloquea leer/editar `.env`, claves y credenciales (permite `.env.example`), `git push --force`/`-f`/`+rama` (permite `--force-with-lease`) y `--no-verify`. |
-| `format.py` (PostToolUse) | plantilla de proyecto | Formatea y lintea el archivo editado (ruff vía uv, prettier/eslint de `node_modules`). Si quedan errores, el agente los ve. |
-| `verify.py` (Stop) | plantilla de proyecto | Si hay cambios, corre `KIT_VERIFY_CMD`. Si falla, el agente no puede terminar hasta corregir (un reintento). |
+- [docs/context-architecture.md](docs/context-architecture.md): el modelo de capas, los bucles y dónde va cada cosa.
+- [docs/tools.md](docs/tools.md): herramientas de terceros (qué, por qué, alcance, instalación) y qué se descartó.
+- [docs/other-agents.md](docs/other-agents.md): equivalencias para Cursor, Codex y claude.ai.
+- [docs/decisions/](docs/decisions/): ADRs del kit.
 
 ---
 
 ## Instalación
 
-### 1. En tu cuenta de Claude (viaja a todos los dispositivos)
-Lo único que sigue a la cuenta son **conectores** y **skills**:
+### En cada dispositivo (una vez)
 
-1. **Conectores** (claude.ai → Configuración → Conectores): **GitHub** y **Context7** (conector personalizado con
-   `https://mcp.context7.com/mcp`).
-2. **Skills**: generá los zips y subilos en claude.ai → Configuración → Capacidades → Skills:
-   ```bash
-   bin/kit-export zips ./dist
-   ```
-   Las de terceros que son solo instrucciones (grill-me, unslop, find-skills) también se pueden subir: bajá su
-   carpeta, comprimila y subila igual.
-
-### 2. En cada dispositivo (una vez)
-Requisitos: `git`, `python3`, Claude Code; `node`/`npx` para skills de terceros y agent-browser.
+Requisitos: `git`, Node 22+, Claude Code. `npx` para las skills de terceros, `uv` para el MCP de Postgres.
 
 ```bash
 git clone https://github.com/FrancoMorales1/franco-claude-kit.git ~/franco-claude-kit
 cd ~/franco-claude-kit
-bin/kit-install --dry-run        # muestra todo lo que va a hacer
-bin/kit-install                  # global + plugins + egm + skills + browser
-bin/kit-install --optional       # suma Ponytail y Caveman (leé docs/tools.md antes)
+node src/cli.mjs install --dry-run    # muestra todo lo que va a hacer
+node src/cli.mjs install              # global + plugins + egm + skills + browser
+node src/cli.mjs install --optional   # suma Ponytail y Caveman (leé docs/tools.md antes)
 ```
 
-Grupos sueltos: `bin/kit-install --only global,plugins`. Para instalar skills de terceros también en Cursor/Codex:
-`--skills-agents claude-code,cursor,codex`.
+| Grupo      | Qué instala                                                                                                            |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `global`   | Enlaza `global/CLAUDE.md` → `~/.claude/CLAUDE.md` (nunca pisa uno existente: avisa para integrarlo a mano).            |
+| `plugins`  | Este plugin y los oficiales: `claude-code-setup`, `context7`, `typescript-lsp`, `pyright-lsp`, `claude-md-management`. |
+| `egm`      | Elephant-Goldfish Model (Google).                                                                                      |
+| `skills`   | Con `npx skills`: grill-me, unslop, find-skills y la skill de agent-browser.                                           |
+| `browser`  | CLI de agent-browser y su Chromium.                                                                                    |
+| `optional` | Ponytail y Caveman (solo con `--optional`).                                                                            |
 
-`kit-install` **nunca pisa** un `~/.claude/CLAUDE.md` existente: te avisa para que lo integres a mano.
+Grupos sueltos: `--only global,plugins`. Skills de terceros también para Cursor/Codex:
+`--skills-agents claude-code,cursor,codex`. Si un paso falla (por ejemplo, porque ya estaba instalado), sigue con el
+resto y lo lista al final.
 
-Sin el script, desde Claude Code:
-```
-/plugin marketplace add FrancoMorales1/franco-claude-kit
-/plugin install franco-kit@franco-kit
-```
+Solo el plugin, sin el script:
 
-### 3. En cada repo de trabajo
 ```bash
-~/franco-claude-kit/bin/kit-init /ruta/al/repo
+claude plugin marketplace add FrancoMorales1/franco-claude-kit
+claude plugin install franco-kit@franco-kit
 ```
-Y en una sesión dentro del repo:
-> Aplicá la skill `context-architecture` a este repo: completá AGENTS.md, ARCHITECTURE.md, ajustá las reglas por
-> ruta al stack real, configurá KIT_VERIFY_CMD y proponelo en un PR.
 
-El `.claude/settings.json` de la plantilla declara el marketplace y habilita `franco-kit`, así que cualquier
-dispositivo que abra el repo te ofrece instalar el plugin.
+Actualizar: `git pull` (el enlace de `global/` se actualiza solo) y `claude plugin update franco-kit@franco-kit`
+(o auto-update en `/plugin` → Marketplaces).
+
+### En tu cuenta de claude.ai
+
+No hace falta subir las skills: en Claude Code llegan con el plugin, y subirlas además las cargaría dos veces. Lo
+que sí vale configurar en la cuenta (sirve en cualquier dispositivo) son los **conectores** de GitHub y Context7.
 
 ---
 
-## Cómo trabajar con el kit
+## Usar en un proyecto
 
-### Proyecto nuevo
-1. `/franco-kit:project-setup` → elegís preset (`next-nest` o `python-uv`) → repo con base de calidad.
-2. `/claude-code-setup` (plugin oficial) → recomendaciones de automatización específicas del repo.
-3. `/franco-kit:context-architecture` → AGENTS.md, reglas, hooks y specs completos.
+- **Proyecto nuevo** (TypeScript): en una carpeta vacía, `/franco-kit:project-setup`. Deja el entorno completo,
+  importa las reglas, genera `AGENTS.md` y declara el plugin en `.claude/settings.json`.
+- **Proyecto existente o de otro stack**: `/franco-kit:context-architecture`. Releva el repo, importa las reglas
+  `core`, arma `AGENTS.md`, `docs/ARCHITECTURE.md`, reglas por ruta propias, hooks y tickets, y lo propone en un PR.
+  Para auditar solo el entorno: `/franco-kit:project-setup` en modo auditoría (no toca nada sin preguntar).
+- **Después de actualizar el kit**: `/franco-kit:rules update` en cada proyecto. Las reglas editadas en el proyecto
+  no se pisan sin confirmación.
+- **Recomendaciones extra para un repo**: `/claude-code-setup` (plugin oficial).
 
-### Feature
+### Cómo llega cada cosa al proyecto
+
+- **Skills y agentes** viven en el plugin y están disponibles donde está habilitado. Los proyectos lo declaran en su
+  `.claude/settings.json`, así en otra máquina Claude Code ofrece instalarlo.
+- **Reglas**: un plugin no puede traer reglas, así que se copian a `.claude/rules/franco-kit/` y se commitean con el
+  proyecto. El lock `.claude/franco-kit.json` distingue una regla desactualizada de una editada (ADR 0001).
+- **Hooks**: `project-setup` (o `context-architecture`) los copia al proyecto, para que funcionen aunque el plugin no
+  esté instalado.
+
+---
+
+## Cómo trabajar
+
 ```
-grill-me / egm  →  spec-loop  →  tdd-loop  →  static-check-loop  →  ui-verify  →  goldfish-reviewer  →  PR
+grill-me / egm ─► ticket ─► worktree ─► TDD ─► verificación ─► ui-verify ─► goldfish-reviewer ─► PR a development
 ```
+
 1. **Aclarar**: `/grill-me` para algo chico o mediano; `/egm:egm-brainstorm` para algo grande o de arquitectura.
-2. **Spec**: "creá la spec de X" → `docs/specs/AAAA-MM-DD-x.md` con criterios de aceptación y plan.
-3. **TDD**: "implementá CA1 con tdd-loop" → test en rojo por la razón esperada → mínimo código → refactor.
-   Los hooks formatean en cada edición y no dejan terminar con la verificación rota.
-4. **UI**: "verificá la pantalla con ui-verify".
-5. **Revisión**: "revisá con goldfish-reviewer" + `/code-review`.
-6. **Cierre**: spec en `done`, ARCHITECTURE/ADR si cambió algo estructural, PR.
+2. **Ticket** en `docs/tickets/` con criterios de aceptación y tests planeados (es la especificación viva del cambio).
+3. **Worktree** desde `origin/development` con una branch `<tipo>/T-<n>-<slug>` (regla `core/workflow.md`).
+4. **TDD**: cada test nuevo falla primero por la razón esperada; después el código mínimo y el refactor.
+5. **Verificación**: los hooks formatean en cada edición y no dejan terminar con lint o tipos rotos; `pnpm verify`
+   corre en `pre-push` y en CI.
+6. **UI**: "verificá la pantalla con ui-verify".
+7. **Revisión**: "revisá con goldfish-reviewer" + `/code-review`.
+8. **Cerrar**: ticket `done`, entrada en la bitácora, ADR/`ARCHITECTURE.md` si cambió algo estructural, PR.
 
-### Retomar en otra sesión, agente o dispositivo
-"Seguí con la spec `docs/specs/…`": la spec tiene el estado, las tareas marcadas y las decisiones.
-
-### Otras
-- Texto para publicar (README, PR, post): `/unslop`.
-- ¿Hay una skill para X?: `/find-skills` (después se evalúa y se suma al kit por PR, no se instala directo).
-- Docs de una librería: "usá Context7 para ver la API actual de X".
+Otros usos: `/unslop` para textos que se publican (README, PRs), `/find-skills` para buscar skills (se evalúan y se
+suman al kit por PR, no se instalan directo), "usá Context7" para la API actual de una librería.
 
 ---
 
-## Mantener el kit
-- Cambios por PR, con `CHANGELOG.md` actualizado y los tests en verde:
-  ```bash
-  python3 -m unittest discover -s tests
-  claude plugin validate .
-  ```
-- Para actualizar en un dispositivo: `git pull` (los enlaces de `global/` se actualizan solos) y
-  `/plugin marketplace update franco-kit`.
-- La skill `project-setup` está **reconstruida** a partir de notas: si tenés el texto original del preset,
-  reemplazá `skills/project-setup/` con él.
+## Desarrollo del kit
+
+Estructura, comandos, cómo agregar skills, agentes y reglas, y cómo publicar una versión:
+[`.claude/CLAUDE.md`](.claude/CLAUDE.md). En corto: `pnpm verify` (formato, lint, tests con coverage y
+`claude plugin validate --strict`), ticket + branch + PR, versión en `plugin.json` y entrada en `CHANGELOG.md`.
 
 ## Licencia
+
 MIT
