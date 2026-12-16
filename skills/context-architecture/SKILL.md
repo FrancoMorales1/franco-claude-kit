@@ -44,7 +44,9 @@ Antes de tocar nada: `git status` limpio y una branch de trabajo (no `main` ni `
    si no existe un script así, proponelo. `format.mjs` usa `node_modules/.bin`; en repos sin Node, adaptá el
    comando al formateador del stack o no lo registres.
 7. **Memoria de trabajo**: `docs/tickets/` (README + `_TEMPLATE.md`), `docs/memory/LOG.md` y `docs/decisions/` desde
-   `templates/base/docs/`. Si hay trabajo en curso, creá su ticket.
+   `templates/base/docs/`, y la línea `docs/memory/LOG.md merge=union` de
+   `templates/base/.gitattributes` (sin ella, dos ramas que agregan entradas a la bitácora chocan). Si hay trabajo
+   en curso, creá su ticket.
 8. **MCP**: si el repo tiene base de datos de desarrollo, `.mcp.json` con Postgres de solo lectura (ver
    `templates/next-nest/.mcp.json`), con la URL desde una variable de entorno. Nunca producción.
 9. **Plugin**: `.claude/settings.json` declara el marketplace `franco-kit` y lo habilita (como el template), así

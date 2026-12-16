@@ -2,6 +2,10 @@
 
 Versiones del plugin `franco-kit` (hasta 1.x `agents-library`) (`.claude-plugin/plugin.json`). Lo más nuevo arriba.
 
+## 2.0.1 — 2026-12-15
+
+- `context-architecture`: copiar también `docs/memory/LOG.md merge=union` de `.gitattributes` (al aplicarla en un repo real, dos ramas chocaron en la bitácora).
+
 ## 2.0.0 — 2026-12-15
 
 Se juntan agents-library y franco-claude-kit en este repo (ADR 0002).
