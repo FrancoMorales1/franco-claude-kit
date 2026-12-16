@@ -1,0 +1,19 @@
+pnpm-lock.yaml
+dist
+build
+coverage
+reports
+.stryker-tmp
+playwright-report
+test-results
+blob-report
+# Generado por drizzle-kit
+**/drizzle/meta
+.next
+out
+.turbo
+.worktrees
+.claude/worktrees
+# Reglas importadas de franco-kit: las administra `franco-kit rules`
+.claude/rules/franco-kit
+**/next-env.d.ts

@@ -1,9 +1,11 @@
 {
   "name": "franco-kit",
-  "version": "0.1.0",
-  "description": "Kit de desarrollo: bucles TDD, verificación estática y specs vivas, arquitectura de contexto para repos, setup de proyectos, verificación de UI, revisor sin contexto y guard de secretos.",
-  "author": { "name": "Franco Morales" },
+  "version": "2.0.0",
+  "description": "Kit de desarrollo: setup de proyectos (base + preset Next.js/NestJS/Zod), reglas de trabajo importables (TDD, verificación, tickets, worktrees), arquitectura de contexto para cualquier repo, verificación de UI, revisor sin contexto e instalación de herramientas de terceros.",
+  "author": {
+    "name": "Franco Morales"
+  },
   "repository": "https://github.com/FrancoMorales1/franco-claude-kit",
-  "license": "MIT",
-  "keywords": ["tdd", "specs", "context-engineering", "workflow"]
+  "keywords": ["project-setup", "rules", "tdd", "context-engineering", "nextjs", "nestjs"],
+  "license": "MIT"
 }
