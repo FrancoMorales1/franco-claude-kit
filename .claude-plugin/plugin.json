@@ -1,6 +1,6 @@
 {
   "name": "franco-kit",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Kit de desarrollo: setup de proyectos (base + preset Next.js/NestJS/Zod), reglas de trabajo importables (TDD, verificación, tickets, worktrees), arquitectura de contexto para cualquier repo, verificación de UI, revisor sin contexto e instalación de herramientas de terceros.",
   "author": {
     "name": "Franco Morales"

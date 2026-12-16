@@ -1,12 +1,12 @@
 ---
 id: T-003
 title: Consolidar agents-library y franco-claude-kit en un solo repo
-status: in-progress # open | in-progress | done | cancelled
+status: done # open | in-progress | done | cancelled
 type: feat # feat | fix | refactor | perf | test | docs | build | ci | chore
 created: 2026-12-15 21:42 -0300
 updated: 2026-12-15 21:42 -0300
 branch: jarvis/feat/T-003-consolidar-kit
-pr: # URL del PR
+pr: https://github.com/FrancoMorales1/franco-claude-kit/pull/1
 ---
 
 ## Contexto
